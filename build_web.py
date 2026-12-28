@@ -324,15 +324,94 @@ WEB_SHIM = """<script>
     gymAIGetExerciseInstructionAI: function(name, muscle) {
       var n = String(name || '').toLowerCase();
       if (n.indexOf('squat') !== -1) {
-        return ok('1. Đặt thanh đòn lên cầu vai (tránh đè vào đốt sống cổ), hai chân rộng bằng vai, mũi chân xoay nhẹ 15–30°.\n2. Hít sâu, gồng chặt cơ bụng (bracing), đẩy hông ra sau và hạ người xuống đến khi đùi song song sàn.\n3. Đầu gối mở theo hướng mũi chân, lưng giữ thẳng tự nhiên.\n4. Đạp mạnh gót chân đứng lên và thở ra ở nửa trên chuyển động.');
+        return ok('1. Đặt thanh đòn lên cầu vai (tránh đè vào đốt sống cổ), hai chân rộng bằng vai, mũi chân xoay nhẹ 15–30°.\\n2. Hít sâu, gồng chặt cơ bụng (bracing), đẩy hông ra sau và hạ người xuống đến khi đùi song song sàn.\\n3. Đầu gối mở theo hướng mũi chân, lưng giữ thẳng tự nhiên.\\n4. Đạp mạnh gót chân đứng lên và thở ra ở nửa trên chuyển động.');
       }
       if (n.indexOf('bench') !== -1) {
-        return ok('1. Nằm trên ghế phẳng, mắt thẳng dưới thanh đòn, ép chặt bả vai xuống ghế.\n2. Hai tay nắm rộng hơn vai một chút, hạ thanh đòn chậm có kiểm soát xuống ngang ngực giữa (cùi chỏ khép ~45°).\n3. Hít vào khi hạ tạ, chạm nhẹ ngực rồi đẩy mạnh thẳng lên và thở ra.');
+        return ok('1. Nằm trên ghế phẳng, mắt thẳng dưới thanh đòn, ép chặt bả vai xuống ghế.\\n2. Hai tay nắm rộng hơn vai một chút, hạ thanh đòn chậm có kiểm soát xuống ngang ngực giữa (cùi chỏ khép ~45°).\\n3. Hít vào khi hạ tạ, chạm nhẹ ngực rồi đẩy mạnh thẳng lên và thở ra.');
       }
       if (n.indexOf('hip thrust') !== -1) {
-        return ok('1. Tựa phần dưới bả vai lên mép ghế, đặt thanh tạ có đệm ngang nếp gấp hông.\n2. Gập gối sao cho cẳng chân vuông góc với sàn ở điểm cao nhất.\n3. Đẩy hông lên cao, siết chặt cơ mông 1–2 giây ở đỉnh và thở ra, tránh ưỡn thắt lưng.');
+        return ok('1. Tựa phần dưới bả vai lên mép ghế, đặt thanh tạ có đệm ngang nếp gấp hông.\\n2. Gập gối sao cho cẳng chân vuông góc với sàn ở điểm cao nhất.\\n3. Đẩy hông lên cao, siết chặt cơ mông 1–2 giây ở đỉnh và thở ra, tránh ưỡn thắt lưng.');
       }
-      return ok('1. Tư thế chuẩn bị (' + (muscle || 'Gym') + '): Giữ cột sống trung lập, mở ngực và gồng chặt cơ lõi trước khi bắt đầu.\n2. Pha hạ tạ (Eccentric): Hạ chậm 2–3 giây và hít sâu bằng mũi để kiểm soát cơ mục tiêu.\n3. Pha đẩy/kéo (Concentric): Phát lực dứt khoát, thở ra đều và tránh dùng đà hoặc khóa khớp ở điểm cuối.');
+      return ok('1. Tư thế chuẩn bị (' + (muscle || 'Gym') + '): Giữ cột sống trung lập, mở ngực và gồng chặt cơ lõi trước khi bắt đầu.\\n2. Pha hạ tạ (Eccentric): Hạ chậm 2–3 giây và hít sâu bằng mũi để kiểm soát cơ mục tiêu.\\n3. Pha đẩy/kéo (Concentric): Phát lực dứt khoát, thở ra đều và tránh dùng đà hoặc khóa khớp ở điểm cuối.');
+    },
+    gymAIGenerateExercisesForSheet: function(muscle, count) {
+      var st = loadState();
+      var pool = {
+        Chest: [
+          { ExerciseName: 'Dumbbell Flyes', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Cable Crossover', Equipment: 'Cable', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Decline Barbell Press', Equipment: 'Barbell', DefaultSets: 3, DefaultReps: '10' },
+          { ExerciseName: 'Dips for Chest', Equipment: 'Bodyweight', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Chest Machine Press', Equipment: 'Machine', DefaultSets: 3, DefaultReps: '12' }
+        ],
+        Back: [
+          { ExerciseName: 'One-arm Dumbbell Row', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'T-Bar Row', Equipment: 'Barbell', DefaultSets: 3, DefaultReps: '10' },
+          { ExerciseName: 'Straight-arm Pulldown', Equipment: 'Cable', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Pull-ups / Chin-ups', Equipment: 'Bodyweight', DefaultSets: 3, DefaultReps: '8-10' }
+        ],
+        Legs: [
+          { ExerciseName: 'Bulgarian Split Squat', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '10' },
+          { ExerciseName: 'Lying Leg Curl', Equipment: 'Machine', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Walking Lunges', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Standing Calf Raises', Equipment: 'Machine', DefaultSets: 4, DefaultReps: '15' }
+        ],
+        Glutes: [
+          { ExerciseName: 'Cable Kickbacks', Equipment: 'Cable', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Sumo Squat', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Hip Abduction Machine', Equipment: 'Machine', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Step-ups', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' }
+        ],
+        Shoulders: [
+          { ExerciseName: 'Overhead Dumbbell Press', Equipment: 'Dumbbell', DefaultSets: 4, DefaultReps: '10' },
+          { ExerciseName: 'Lateral Raises', Equipment: 'Dumbbell', DefaultSets: 4, DefaultReps: '15' },
+          { ExerciseName: 'Face Pull', Equipment: 'Cable', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Rear Delt Flyes', Equipment: 'Machine', DefaultSets: 3, DefaultReps: '15' }
+        ],
+        Arms: [
+          { ExerciseName: 'Dumbbell Biceps Curl', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Hammer Curl', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Triceps Rope Pushdown', Equipment: 'Cable', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Overhead Triceps Extension', Equipment: 'Dumbbell', DefaultSets: 3, DefaultReps: '12' }
+        ],
+        Core: [
+          { ExerciseName: 'Plank', Equipment: 'Bodyweight', DefaultSets: 3, DefaultReps: '60s' },
+          { ExerciseName: 'Hanging Leg Raises', Equipment: 'Bodyweight', DefaultSets: 3, DefaultReps: '12' },
+          { ExerciseName: 'Cable Woodchoppers', Equipment: 'Cable', DefaultSets: 3, DefaultReps: '15' },
+          { ExerciseName: 'Russian Twist', Equipment: 'Bodyweight', DefaultSets: 3, DefaultReps: '20' }
+        ],
+        Cardio: [
+          { ExerciseName: 'HIIT Stationary Bike', Equipment: 'Bike', DefaultSets: 1, DefaultReps: '20 phút' },
+          { ExerciseName: 'Rowing Machine', Equipment: 'Machine', DefaultSets: 1, DefaultReps: '15 phút' },
+          { ExerciseName: 'Stairmaster', Equipment: 'Machine', DefaultSets: 1, DefaultReps: '20 phút' }
+        ]
+      };
+      var mKey = muscle || 'Chest';
+      var candidates = pool[mKey] || pool.Chest;
+      var existingNames = {};
+      (st.exercises || []).forEach(function(e) {
+        existingNames[String(e.ExerciseName || e.Name || '').toLowerCase()] = true;
+      });
+      var added = [];
+      var maxN = parseInt(count, 10) || 4;
+      for (var i = 0; i < candidates.length && added.length < maxN; i++) {
+        var c = candidates[i];
+        if (!existingNames[c.ExerciseName.toLowerCase()]) {
+          var newEx = {
+            ExerciseID: 'EX_AI_' + Date.now() + '_' + i,
+            ExerciseName: c.ExerciseName,
+            MuscleGroup: mKey,
+            Equipment: c.Equipment,
+            DefaultSets: c.DefaultSets,
+            DefaultReps: c.DefaultReps,
+            DefaultWeightKg: 0
+          };
+          st.exercises.push(newEx);
+          added.push(newEx);
+        }
+      }
+      saveState(st);
+      return ok({ added: added });
     },
     gymAIDbSetup: function() { return ok({ initialized: true }); }
   };
