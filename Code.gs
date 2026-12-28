@@ -235,7 +235,11 @@ function gymAISaveSettings(payload) {
     }
 
     if (payload.geminiApiKey && payload.geminiApiKey.trim() !== '') {
-      GymAI_Config.setProperty('GEMINI_API_KEY', payload.geminiApiKey.trim());
+      var parsedKeys = payload.geminiApiKey.split(/[,;\n\r]+/).map(function(k) { return k.trim(); }).filter(Boolean);
+      if (parsedKeys.length > 0) {
+        GymAI_Config.setProperty('GEMINI_API_KEYS', parsedKeys.join(','));
+        GymAI_Config.setProperty('GEMINI_API_KEY', parsedKeys[0]);
+      }
     }
 
     if (payload.model) {
