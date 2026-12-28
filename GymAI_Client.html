@@ -2215,7 +2215,14 @@
     if (!container) return;
 
     if (!list || list.length === 0) {
-      container.innerHTML = '<div style="text-align: center; padding: 25px; color: var(--text-muted);">Không tìm thấy bài tập nào phù hợp trong Kho bài tập.</div>';
+      var activeCat = appState.swapModalContext.activeCategory || 'all';
+      container.innerHTML = 
+        '<div style="text-align: center; padding: 22px 12px; color: var(--text-muted);">' +
+          '<div style="margin-bottom: 10px;">Chưa có bài tập nào cho nhóm này.</div>' +
+          '<button type="button" class="btn btn-primary" id="btnAiQuickAddEx" style="font-size: 0.78rem; padding: 7px 14px; background: linear-gradient(135deg, #059669, #10B981); border: none;" onclick="handleAiAddExercisesInSwapModal()">' +
+            '✨ AI tự thêm bài cho nhóm ' + (activeCat === 'all' ? 'này' : activeCat) +
+          '</button>' +
+        '</div>';
       return;
     }
 
@@ -2244,7 +2251,72 @@
         '</div>';
     });
 
+    var activeCat = appState.swapModalContext.activeCategory || 'all';
+    if (activeCat !== 'all' || list.length <= 5) {
+      html += 
+        '<div style="text-align: center; padding: 10px 4px 4px 4px;">' +
+          '<button type="button" class="btn btn-secondary" id="btnAiQuickAddEx" style="width: 100%; font-size: 0.78rem; padding: 8px 12px; background: rgba(16, 185, 129, 0.12); color: #34D399; border: 1px dashed rgba(16, 185, 129, 0.45); font-weight: 600;" onclick="handleAiAddExercisesInSwapModal()">' +
+            '✨ AI tự thêm bài cho nhóm ' + (activeCat === 'all' ? 'cơ đang chọn' : activeCat) +
+          '</button>' +
+        '</div>';
+    }
+
     container.innerHTML = html;
+  }
+
+  function handleAiAddExercisesInSwapModal() {
+    var ctx = appState.swapModalContext || {};
+    var muscle = (ctx.activeCategory && ctx.activeCategory !== 'all') ? ctx.activeCategory : '';
+    if (!muscle && ctx.dateStr) {
+      var day = (appState.weeklyCalendarDays || []).find(function(d) { return d.date === ctx.dateStr; });
+      if (day && day.muscleGroup && day.muscleGroup !== 'Rest') {
+        muscle = day.muscleGroup;
+      }
+    }
+    if (!muscle) muscle = 'Chest';
+
+    var btn = document.getElementById('btnAiQuickAddEx');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ AI đang tạo thêm bài tập...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.ok) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '✨ AI tự thêm bài cho nhóm ' + muscle;
+          }
+          showToast((res && res.error) ? res.error : 'Không thể tạo thêm bài tập.', 'error');
+          return;
+        }
+        var added = (res.data && res.data.added) ? res.data.added : [];
+        if (added.length > 0) {
+          appState.exerciseDatabase = (appState.exerciseDatabase || []).concat(added);
+          showToast('✓ AI đã thêm ' + added.length + ' bài tập mới cho nhóm ' + muscle + '!', 'success');
+          filterSwapModalExercises();
+        } else {
+          // Tải lại toàn bộ danh mục bài tập để đồng bộ
+          google.script.run
+            .withSuccessHandler(function(exRes) {
+              if (exRes && exRes.ok && exRes.data) {
+                appState.exerciseDatabase = exRes.data;
+              }
+              showToast('✓ Đã cập nhật danh sách bài tập!', 'success');
+              filterSwapModalExercises();
+            })
+            .gymAIGetExercises();
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '✨ AI tự thêm bài cho nhóm ' + muscle;
+        }
+        showToast('Lỗi: ' + (err ? err.message : 'Không thể kết nối'), 'error');
+      })
+      .gymAIGenerateExercisesForSheet(muscle, 4);
   }
 
   function handleSelectSwapExercise(selectedExId) {
