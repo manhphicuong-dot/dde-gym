@@ -8,6 +8,9 @@
  * Web App Entry Point
  */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action) {
+    return handleJsonApiRequest(e.parameter.action, e.parameter.args ? JSON.parse(e.parameter.args) : []);
+  }
   var template;
   try {
     template = HtmlService.createTemplateFromFile('GymAI_Index');
@@ -18,6 +21,43 @@ function doGet(e) {
     .setTitle('Dac Dac Gym AI')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/**
+ * API Endpoint cho GitHub Pages & App ngoài gọi trực tiếp bằng fetch(POST)
+ */
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    }
+    return handleJsonApiRequest(body.action, body.args || []);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify(GymAI_Validation.failure('Lỗi API POST: ' + err.message)))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function handleJsonApiRequest(action, args) {
+  try {
+    if (!action || typeof action !== 'string' || action.indexOf('gymAI') !== 0) {
+      throw new Error('Action không hợp lệ: ' + action);
+    }
+    var fn = globalThis[action];
+    if (typeof fn !== 'function') {
+      throw new Error('Không tìm thấy hàm API: ' + action);
+    }
+    var res = fn.apply(null, Array.isArray(args) ? args : []);
+    return ContentService
+      .createTextOutput(JSON.stringify(res))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify(GymAI_Validation.failure(err.message)))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 /**
