@@ -6,7 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Gym AI – Personal Fitness & Fat Loss Coach</title>
   <meta name="description"
-    content="Ứng dụng Gym AI cá nhân hóa giúp giảm mỡ, theo dõi thể trạng, dinh dưỡng và bài tập dựa trên Google Apps Script và Gemini AI.">
+    content="Ứng dụng Gym AI cá nhân hóa giúp giảm mỡ, theo dõi thể trạng, dinh dưỡng và bài tập.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gym AI">
+  <meta name="theme-color" content="#0B0F17">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="manifest" href="manifest.json">
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -193,17 +201,17 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">Cân nặng (kg) *</label>
-              <input type="number" step="0.1" class="form-input" id="bodyWeight" placeholder="Ví dụ: 72.5" required>
+              <input type="number" step="0.1" class="form-input" id="bodyWeight" required>
             </div>
             <div class="form-group">
               <label class="form-label">Chiều cao (cm)</label>
-              <input type="number" step="0.5" class="form-input" id="bodyHeight" placeholder="Ví dụ: 173">
+              <input type="number" step="0.5" class="form-input" id="bodyHeight">
             </div>
           </div>
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">Vòng eo (cm)</label>
-              <input type="number" step="0.5" class="form-input" id="bodyWaist" placeholder="Ví dụ: 82.0">
+              <input type="number" step="0.5" class="form-input" id="bodyWaist">
             </div>
             <div class="form-group">
               <label class="form-label">Giấc ngủ (giờ)</label>
@@ -234,7 +242,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Ghi chú thêm</label>
-            <input type="text" class="form-input" id="bodyNotes" placeholder="Cảm giác sau bữa ăn hoặc buổi tập...">
+            <input type="text" class="form-input" id="bodyNotes">
           </div>
           <button type="submit" class="btn btn-primary btn-block">Lưu chỉ số thể trạng</button>
         </form>
@@ -511,7 +519,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">Ghi chú hiệp</label>
-              <input type="text" class="form-input" id="setNotes" placeholder="Form chuẩn, hiệp cuối mỏi...">
+              <input type="text" class="form-input" id="setNotes">
             </div>
           </div>
           <button type="submit" id="btnSubmitSet" class="btn btn-primary btn-block">Hoàn thành hiệp này</button>
@@ -542,7 +550,6 @@
         <!-- Input & Nút Phân Tích -->
         <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
           <input type="text" class="form-input" id="aiFoodDescInput" style="flex: 1; min-width: 250px;"
-            placeholder="Ví dụ: 200g ức gà áp chảo, 1 bát phở bò..."
             onkeydown="if(event.key==='Enter'){event.preventDefault();handleAnalyzeFoodAI();}">
           <button type="button" class="btn btn-primary" id="btnAnalyzeFoodAI" onclick="handleAnalyzeFoodAI()"
             style="white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 0 18px; font-weight: 600;">
@@ -713,7 +720,7 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">Họ và tên *</label>
-              <input type="text" class="form-input" id="profFullName" placeholder="Nguyễn Văn A" required>
+              <input type="text" class="form-input" id="profFullName" required>
             </div>
             <div class="form-group">
               <label class="form-label">Giới tính</label>
@@ -765,7 +772,7 @@
         <form id="formSettings" onsubmit="handleSaveSettings(event)">
           <div class="form-group">
             <label class="form-label">Gemini API Key (Script Properties an toàn)</label>
-            <input type="password" class="form-input" id="cfgApiKey" placeholder="Dán Gemini API Key tại đây...">
+            <input type="password" class="form-input" id="cfgApiKey">
             <small style="color: var(--text-muted); font-size: 0.75rem;">API Key chỉ lưu tại backend Script Properties,
               không lộ ra trình duyệt.</small>
           </div>
@@ -788,8 +795,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Spreadsheet ID (Nếu dùng Standalone Script)</label>
-            <input type="text" class="form-input" id="cfgSpreadsheetId"
-              placeholder="Để trống nếu script gắn trực tiếp vào Sheets">
+            <input type="text" class="form-input" id="cfgSpreadsheetId">
           </div>
           <button type="submit" class="btn btn-primary btn-block">Lưu cấu hình hệ thống</button>
         </form>
@@ -877,8 +883,7 @@
 
         <div class="form-group">
           <label class="form-label">Tình trạng thực tế hoặc yêu cầu cụ thể:</label>
-          <textarea class="form-textarea" id="adjUserRequest" rows="3"
-            placeholder="Ví dụ: Hôm nay tôi hơi mệt, hãy giảm cường độ chân; Tôi chỉ có 30 phút; Phòng tập đông hãy đổi bài tương đương; Bị đau mỏi cơ..."></textarea>
+          <textarea class="form-textarea" id="adjUserRequest" rows="3"></textarea>
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 8px;">
@@ -958,8 +963,7 @@
       </div>
 
       <div style="margin-bottom: 10px;">
-        <input type="text" class="form-input" id="swapModalSearchInput"
-          placeholder="🔍 Tìm kiếm bài tập trong Kho bài tập..." oninput="filterSwapModalExercises()">
+        <input type="text" class="form-input" id="swapModalSearchInput" oninput="filterSwapModalExercises()">
       </div>
 
       <!-- Category Filter Chips -->
@@ -1026,26 +1030,14 @@
         <button class="modal-close" onclick="closeExerciseLibraryModal()">&times;</button>
       </div>
 
-      <div
-        style="font-size: 0.82rem; color: #E2E8F0; margin-bottom: 14px; background: rgba(56, 189, 248, 0.08); border-left: 3px solid #38BDF8; padding: 10px 14px; border-radius: var(--radius-sm); line-height: 1.5;">
-        💡 Danh mục toàn bộ các bài tập gym trong Sheet <strong>BAITAP</strong>. Bạn có thể tìm kiếm, nạp bổ sung hoặc
-        dùng AI để sinh bài tập mới.
-      </div>
-
-      <!-- Action Banner: Khởi Tạo Sheet BAITAP & AI Sinh Bài Tập Toàn Diện -->
+      <!-- Action Banner: AI Sinh Bài Tập -->
       <div
         style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px;">
-        <div>
-          <div style="font-weight: 700; color: #10B981; font-size: 0.88rem;">⚡ Tự Động Tạo Sheet BAITAP & AI Sinh Danh
-            Sách Bài Tập</div>
-          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
-            AI (Gemini) sẽ khởi tạo sheet BAITAP và sinh danh sách đầy đủ các bài tập kèm nhóm cơ chuẩn xác cho bạn.
-          </div>
-        </div>
+        <div style="font-weight: 700; color: #10B981; font-size: 0.88rem;">⚡ AI Tạo Kho Bài Tập</div>
         <button class="btn btn-primary" id="btnCreateBaiTapAI"
           style="font-size: 0.8rem; padding: 6px 14px; background: linear-gradient(135deg, #059669, #10B981); border: none;"
           onclick="handleCreateBaiTapSheetWithAI()">
-          ✨ Khởi Tạo Sheet BAITAP Bằng AI
+          ✨ Tạo Kho Bài Tập Bằng AI
         </button>
       </div>
 
@@ -1053,8 +1045,7 @@
       <div
         style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px;">
         <div style="flex: 1; min-width: 220px;">
-          <input type="text" class="form-input" id="exLibSearchInput"
-            placeholder="🔍 Tìm kiếm bài tập theo tên hoặc thiết bị..." oninput="filterExerciseLibraryDisplay()">
+          <input type="text" class="form-input" id="exLibSearchInput" oninput="filterExerciseLibraryDisplay()">
         </div>
         <div style="display: flex; gap: 6px;">
           <button class="btn btn-secondary" style="font-size: 0.78rem; padding: 6px 12px;"
@@ -1074,11 +1065,11 @@
         <!-- Render tabs động -->
       </div>
 
-      <!-- Collapsible Form: AI Tạo Bài Tập Mới Vào Sheet -->
+      <!-- Collapsible Form: AI Tạo Bài Tập Mới -->
       <div id="aiCreateExFormBox"
         style="display: none; background: rgba(59, 130, 246, 0.08); border: 1px dashed #3B82F6; border-radius: var(--radius-sm); padding: 14px; margin-bottom: 14px;">
         <h4 style="font-size: 0.9rem; font-weight: 700; color: #60A5FA; margin-bottom: 8px;">
-          ✨ AI Tạo Bài Tập Mới Cho Nhóm Cơ & Tự Động Thêm Vào Sheet
+          ✨ AI Tạo Bài Tập Mới Theo Nhóm Cơ
         </h4>
         <div class="grid-2" style="margin-bottom: 10px;">
           <div class="form-group" style="margin-bottom: 0;">
@@ -1102,7 +1093,7 @@
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
           <button type="button" class="btn btn-secondary" onclick="toggleAiCreateExForm()">Đóng</button>
           <button type="button" class="btn btn-primary" id="btnSubmitAiCreateEx" onclick="submitAiCreateExercises()">
-            ✨ Sinh bài tập & Lưu vào Sheet
+            ✨ Sinh bài tập mới
           </button>
         </div>
       </div>
@@ -1112,7 +1103,7 @@
         style="max-height: 420px; overflow-y: auto; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px;">
         <div style="text-align: center; padding: 30px; color: var(--text-muted);">
           <div class="spinner" style="margin: 0 auto 10px auto;"></div>
-          Đang tải danh mục bài tập từ Sheet GYM_EXERCISES...
+          Đang tải danh mục bài tập...
         </div>
       </div>
 
