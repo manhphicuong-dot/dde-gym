@@ -427,6 +427,22 @@ WEB_SHIM = """<script>
         }
         return function() {
           var args = Array.prototype.slice.call(arguments);
+          var gasUrl = '';
+          try { gasUrl = localStorage.getItem('GYM_AI_GAS_WEBAPP_URL') || ''; } catch (e) {}
+          if (gasUrl && gasUrl.indexOf('https://script.google.com/') === 0 && typeof fetch === 'function') {
+            fetch(gasUrl, {
+              method: 'POST',
+              body: JSON.stringify({ action: prop, args: args })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(json) {
+              if (successCb) successCb(json);
+            })
+            .catch(function(err) {
+              if (failureCb) failureCb(err);
+            });
+            return;
+          }
           setTimeout(function() {
             try {
               var fn = api[prop];
