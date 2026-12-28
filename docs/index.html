@@ -2490,6 +2490,20 @@
         </form>
       </div>
 
+      <!-- Sync Google Sheets from Web / GitHub Pages -->
+      <div class="card" style="border: 1px solid rgba(16, 185, 129, 0.3);">
+        <h2 class="card-title" style="margin-bottom: 10px;">🔗 Kết nối Google Sheets (Web / GitHub)</h2>
+        <div class="form-group">
+          <label class="form-label">URL Web App Google Apps Script</label>
+          <input type="url" class="form-input" id="cfgGasWebAppUrl">
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveGasWebAppConnection()">Lưu &amp; Kết nối Google Sheets</button>
+          <button type="button" class="btn btn-secondary" onclick="clearGasWebAppConnection()">Dùng Offline</button>
+        </div>
+        <div id="gasConnectionStatus" style="margin-top: 8px; font-size: 0.76rem; color: var(--text-muted);"></div>
+      </div>
+
       <!-- App & AI Config Card -->
       <div class="card">
         <h2 class="card-title" style="margin-bottom: 14px;">Cấu hình AI & Google Sheets</h2>
@@ -3260,6 +3274,22 @@
         }
         return function() {
           var args = Array.prototype.slice.call(arguments);
+          var gasUrl = '';
+          try { gasUrl = localStorage.getItem('GYM_AI_GAS_WEBAPP_URL') || ''; } catch (e) {}
+          if (gasUrl && gasUrl.indexOf('https://script.google.com/') === 0 && typeof fetch === 'function') {
+            fetch(gasUrl, {
+              method: 'POST',
+              body: JSON.stringify({ action: prop, args: args })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(json) {
+              if (successCb) successCb(json);
+            })
+            .catch(function(err) {
+              if (failureCb) failureCb(err);
+            });
+            return;
+          }
           setTimeout(function() {
             try {
               var fn = api[prop];
@@ -7940,7 +7970,38 @@
   // ==========================================
   // MODULE: SETTINGS & SETUP
   // ==========================================
+  function saveGasWebAppConnection() {
+    var inp = document.getElementById('cfgGasWebAppUrl');
+    var url = (inp ? inp.value : '').trim();
+    if (!url || url.indexOf('https://script.google.com/') !== 0) {
+      showToast('Vui lòng dán link Web App bắt đầu bằng https://script.google.com/macros/s/...', 'warning');
+      return;
+    }
+    try { localStorage.setItem('GYM_AI_GAS_WEBAPP_URL', url); } catch (e) {}
+    showToast('✓ Đã lưu kết nối Google Sheets! Đang tải lại dữ liệu...', 'success');
+    setTimeout(function() { window.location.reload(); }, 600);
+  }
+
+  function clearGasWebAppConnection() {
+    try { localStorage.removeItem('GYM_AI_GAS_WEBAPP_URL'); } catch (e) {}
+    var inp = document.getElementById('cfgGasWebAppUrl');
+    if (inp) inp.value = '';
+    showToast('Đã chuyển sang lưu trữ cục bộ (Offline).', 'info');
+    setTimeout(function() { window.location.reload(); }, 500);
+  }
+
   function loadSettings() {
+    try {
+      var savedGasUrl = localStorage.getItem('GYM_AI_GAS_WEBAPP_URL') || '';
+      var gasInp = document.getElementById('cfgGasWebAppUrl');
+      var gasStatus = document.getElementById('gasConnectionStatus');
+      if (gasInp) gasInp.value = savedGasUrl;
+      if (gasStatus) {
+        gasStatus.innerHTML = savedGasUrl
+          ? '<span style="color: #10B981;">● Đang đồng bộ trực tiếp với Google Sheets</span>'
+          : '<span style="color: #94A3B8;">○ Chưa gắn URL Apps Script (đang lưu trên trình duyệt)</span>';
+      }
+    } catch (e) {}
     // Tải thông tin Profile
     google.script.run
       .withSuccessHandler(function(res) {
