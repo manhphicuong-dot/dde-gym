@@ -785,10 +785,9 @@
         <h2 class="card-title" style="margin-bottom: 14px;">Cấu hình AI & Google Sheets</h2>
         <form id="formSettings" onsubmit="handleSaveSettings(event)">
           <div class="form-group">
-            <label class="form-label">Gemini API Key (Script Properties an toàn)</label>
-            <input type="password" class="form-input" id="cfgApiKey">
-            <small style="color: var(--text-muted); font-size: 0.75rem;">API Key chỉ lưu tại backend Script Properties,
-              không lộ ra trình duyệt.</small>
+            <label class="form-label">Gemini API Keys (nhiều key: mỗi dòng 1 key hoặc cách nhau dấu phẩy)</label>
+            <textarea class="form-input" id="cfgApiKey" rows="3" style="font-family: monospace; font-size: 0.8rem;"></textarea>
+            <small style="color: var(--text-muted); font-size: 0.75rem;">Hỗ trợ nhập nhiều key để tự động xoay vòng khi hết hạn mức; chỉ lưu tại backend Script Properties.</small>
           </div>
           <div class="grid-2">
             <div class="form-group">
