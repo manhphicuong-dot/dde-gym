@@ -766,6 +766,20 @@
         </form>
       </div>
 
+      <!-- Sync Google Sheets from Web / GitHub Pages -->
+      <div class="card" style="border: 1px solid rgba(16, 185, 129, 0.3);">
+        <h2 class="card-title" style="margin-bottom: 10px;">🔗 Kết nối Google Sheets (Web / GitHub)</h2>
+        <div class="form-group">
+          <label class="form-label">URL Web App Google Apps Script</label>
+          <input type="url" class="form-input" id="cfgGasWebAppUrl">
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveGasWebAppConnection()">Lưu &amp; Kết nối Google Sheets</button>
+          <button type="button" class="btn btn-secondary" onclick="clearGasWebAppConnection()">Dùng Offline</button>
+        </div>
+        <div id="gasConnectionStatus" style="margin-top: 8px; font-size: 0.76rem; color: var(--text-muted);"></div>
+      </div>
+
       <!-- App & AI Config Card -->
       <div class="card">
         <h2 class="card-title" style="margin-bottom: 14px;">Cấu hình AI & Google Sheets</h2>
