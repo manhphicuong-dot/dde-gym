@@ -112,6 +112,8 @@ var GymAI_Config = (function() {
   var DEFAULT_AI_MODEL = 'gemini-2.5-flash';
   var PROMPT_VERSION = 'v1.0.0';
 
+  var DEFAULT_SPREADSHEET_ID = '1sQdGEIyEIOW8HvVvtBOplhkVim1DarCEELcP-mqCz4E';
+
   /**
    * Lấy Spreadsheet chứa cơ sở dữ liệu
    */
@@ -122,7 +124,7 @@ var GymAI_Config = (function() {
       try {
         return SpreadsheetApp.openById(explicitId.trim());
       } catch (errOpen) {
-        // Nếu ID cũ không mở được thì tạo mới
+        // Nếu ID cũ không mở được thì fallback
       }
     }
     // Nếu ứng dụng được gắn trực tiếp vào Google Sheets (Container-bound script)
@@ -131,7 +133,16 @@ var GymAI_Config = (function() {
       if (active) return active;
     } catch (e) {}
 
-    // TỰ ĐỘNG TẠO MỚI Google Sheet trên Google Drive nếu đang chạy Standalone Script
+    // Dùng Spreadsheet mặc định đã cấu hình cho dự án
+    if (DEFAULT_SPREADSHEET_ID) {
+      try {
+        var defSs = SpreadsheetApp.openById(DEFAULT_SPREADSHEET_ID);
+        props.setProperty('SPREADSHEET_ID', DEFAULT_SPREADSHEET_ID);
+        return defSs;
+      } catch (errDef) {}
+    }
+
+    // Fallback cuối cùng nếu không mở được
     var newSs = SpreadsheetApp.create('Gym AI Coach Database');
     props.setProperty('SPREADSHEET_ID', newSs.getId());
     return newSs;
