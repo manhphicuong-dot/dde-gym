@@ -206,7 +206,7 @@ function gymAIGetSettings() {
     var model = GymAI_Config.getProperty('AI_MODEL', GymAI_Config.DEFAULT_AI_MODEL);
     var triggerHour = GymAI_Config.getProperty('DAILY_TRIGGER_HOUR', '6');
     var autoEnabled = GymAI_Config.getProperty('AUTO_ADVICE_ENABLED', 'true');
-    var spreadsheetId = GymAI_Config.getProperty('SPREADSHEET_ID', '');
+    var spreadsheetId = GymAI_Config.getProperty('SPREADSHEET_ID', '') || GymAI_Config.DEFAULT_SPREADSHEET_ID || '';
 
     var keysCount = (typeof GeminiConfig !== 'undefined' && GeminiConfig.getApiKeys) ?
       GeminiConfig.getApiKeys('standard').length : (apiKey ? 1 : 0);
