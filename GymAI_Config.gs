@@ -182,6 +182,7 @@ var GymAI_Config = (function() {
     SHEETS: SHEETS,
     SCHEMAS: SCHEMAS,
     DEFAULT_AI_MODEL: DEFAULT_AI_MODEL,
+    DEFAULT_SPREADSHEET_ID: DEFAULT_SPREADSHEET_ID,
     PROMPT_VERSION: PROMPT_VERSION,
     getSpreadsheet: getSpreadsheet,
     getProperty: getProperty,
