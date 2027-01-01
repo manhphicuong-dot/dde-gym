@@ -7971,14 +7971,47 @@
   // ==========================================
   function saveGasWebAppConnection() {
     var inp = document.getElementById('cfgGasWebAppUrl');
+    var statusEl = document.getElementById('gasConnectionStatus');
     var url = (inp ? inp.value : '').trim();
     if (!url || url.indexOf('https://script.google.com/') !== 0) {
       showToast('Vui lòng dán link Web App bắt đầu bằng https://script.google.com/macros/s/...', 'warning');
       return;
     }
-    try { localStorage.setItem('GYM_AI_GAS_WEBAPP_URL', url); } catch (e) {}
-    showToast('✓ Đã lưu kết nối Google Sheets! Đang tải lại dữ liệu...', 'success');
-    setTimeout(function() { window.location.reload(); }, 600);
+    if (url.indexOf('/exec') === -1) {
+      showToast('Link Web App phải kết thúc bằng /exec (không dùng /dev hoặc link Google Sheets).', 'warning');
+      return;
+    }
+
+    if (statusEl) statusEl.innerHTML = '<span style="color: #F59E0B;">⏳ Đang kiểm tra kết nối tới Google Sheets...</span>';
+
+    fetch(url, {
+      method: 'POST',
+      redirect: 'follow',
+      body: JSON.stringify({ action: 'gymAIGetSettings', args: [] })
+    })
+    .then(function(r) { return r.text(); })
+    .then(function(txt) {
+      var json = null;
+      try { json = JSON.parse(txt); } catch (e) {}
+      if (!json || !json.ok) {
+        var msg = (txt && txt.indexOf('<!DOCTYPE') !== -1)
+          ? 'Apps Script chưa bật quyền "Bất kỳ ai (Anyone)" hoặc chưa cập nhật hàm doPost trong Code.gs.'
+          : ((json && json.error) ? json.error : 'Phản hồi từ Apps Script không hợp lệ.');
+        if (statusEl) statusEl.innerHTML = '<span style="color: #EF4444;">✖ ' + msg + '</span>';
+        showToast(msg, 'error');
+        return;
+      }
+      try { localStorage.setItem('GYM_AI_GAS_WEBAPP_URL', url); } catch (e) {}
+      var ssId = (json.data && json.data.spreadsheetId) ? json.data.spreadsheetId : '';
+      if (statusEl) statusEl.innerHTML = '<span style="color: #10B981;">✓ Kết nối thành công' + (ssId ? ' (Sheet: ' + ssId.substring(0, 10) + '...)' : '') + '!</span>';
+      showToast('✓ Đã kết nối Google Sheets thành công! Đang tải dữ liệu...', 'success');
+      setTimeout(function() { window.location.reload(); }, 700);
+    })
+    .catch(function(err) {
+      var errMsg = 'Không kết nối được Apps Script (kiểm tra quyền "Bất kỳ ai / Anyone" khi Deploy): ' + (err ? err.message : '');
+      if (statusEl) statusEl.innerHTML = '<span style="color: #EF4444;">✖ ' + errMsg + '</span>';
+      showToast(errMsg, 'error');
+    });
   }
 
   function clearGasWebAppConnection() {
